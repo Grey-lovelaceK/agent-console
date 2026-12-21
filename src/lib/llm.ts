@@ -34,9 +34,9 @@ export interface CompletionResult {
  * costo histórico ya registrado en `runs` no se altera.
  */
 const PRICING: Record<string, { in: number; out: number }> = {
-  'llama-3.3-70b-versatile': { in: 0.59, out: 0.79 },
-  'llama-3.1-8b-instant': { in: 0.05, out: 0.08 },
   'openai/gpt-oss-120b': { in: 0.15, out: 0.75 },
+  'openai/gpt-oss-20b': { in: 0.1, out: 0.5 },
+  'qwen/qwen3.8-27b': { in: 0.29, out: 0.59 },
 }
 
 export function estimateCost(model: string, tokensIn: number, tokensOut: number): number {
@@ -46,6 +46,32 @@ export function estimateCost(model: string, tokensIn: number, tokensOut: number)
 
 export function isSimulated(): boolean {
   return !process.env.GROQ_API_KEY
+}
+
+const MAX_RETRIES = 3
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * Cuánto esperar tras un 429 o un 5xx.
+ *
+ * Cuando el proveedor dice exactamente cuánto falta —en la cabecera
+ * `retry-after` o dentro del propio mensaje de error ("Please try again in
+ * 6s")— se usa ese número en vez de adivinar: esperar de menos vuelve a
+ * chocar contra el límite y esperar de más desperdicia la ventana. El backoff
+ * exponencial queda solo como respaldo para cuando no dice nada.
+ */
+function retryDelayMs(res: Response, body: string, attempt: number): number {
+  const header = res.headers.get('retry-after')
+  if (header) {
+    const seconds = Number(header)
+    if (Number.isFinite(seconds)) return Math.ceil(seconds * 1000) + 250
+  }
+  const match = body.match(/try again in ([\d.]+)\s*(ms|s)/i)
+  if (match) {
+    const value = Number(match[1])
+    return Math.ceil(match[2].toLowerCase() === 'ms' ? value : value * 1000) + 250
+  }
+  return Math.min(2 ** attempt * 1000, 8000)
 }
 
 export async function complete(args: {
@@ -60,27 +86,36 @@ export async function complete(args: {
   }
 
   const startedAt = Date.now()
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: args.model,
-      temperature: args.temperature,
-      messages: args.messages,
-      ...(args.tools && args.tools.length > 0 ? { tools: args.tools, tool_choice: 'auto' } : {}),
-    }),
-    signal: AbortSignal.timeout(45_000),
-  })
+  let res!: Response
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: args.model,
+        temperature: args.temperature,
+        messages: args.messages,
+        ...(args.tools && args.tools.length > 0 ? { tools: args.tools, tool_choice: 'auto' } : {}),
+      }),
+      signal: AbortSignal.timeout(45_000),
+    })
+
+    if (res.ok) break
+
+    const body = await res.text()
+    // 429 y 5xx son transitorios; un 400 o un 404 no mejoran reintentando.
+    const retryable = res.status === 429 || res.status >= 500
+    if (!retryable || attempt === MAX_RETRIES) {
+      throw new Error(`el modelo respondió ${res.status}: ${body.slice(0, 400)}`)
+    }
+    await sleep(retryDelayMs(res, body, attempt))
+  }
 
   const durationMs = Date.now() - startedAt
-
-  if (!res.ok) {
-    const body = await res.text()
-    throw new Error(`el modelo respondió ${res.status}: ${body.slice(0, 400)}`)
-  }
 
   const data = (await res.json()) as {
     choices: {

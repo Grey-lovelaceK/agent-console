@@ -47,14 +47,43 @@ export const TOOLS: ToolDef[] = [
       required: ['consulta'],
     },
     async run(args) {
-      const q = `%${str(args, 'consulta').toLowerCase()}%`
+      // Un solo LIKE sobre la frase completa no sirve y se midió por qué: el
+      // modelo pregunta por "sustrato all mix 20 litros" y el catálogo dice
+      // "Sustrato all mix 20 L". La frase entera no coincide y la herramienta
+      // devuelve vacío, aunque el producto exista.
+      //
+      // Se busca por palabra y se ordena por cuántas coinciden, para que una
+      // coincidencia parcial devuelva al candidato correcto primero en vez de
+      // nada. Las palabras de una sola letra se descartan: "L" o "y" harían
+      // coincidir medio catálogo.
+      const words = str(args, 'consulta')
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((w) => w.length > 1)
+        .slice(0, 8)
+
+      if (words.length === 0) return { encontrados: 0, productos: [] }
+
+      const score = words
+        .map((_, i) => `(CASE WHEN haystack LIKE $${i + 1} THEN 1 ELSE 0 END)`)
+        .join(' + ')
+
       const rows = await query(
-        `SELECT sku, name, brand, category, price_clp, stock
-           FROM products
-          WHERE lower(name) LIKE $1 OR lower(brand) LIKE $1 OR lower(category) LIKE $1
-          ORDER BY name LIMIT 10`,
-        [q]
+        `SELECT sku, name, brand, category, price_clp, stock, coincidencias
+           FROM (
+             SELECT sku, name, brand, category, price_clp, stock,
+                    ${score} AS coincidencias
+               FROM (
+                 SELECT *, lower(name || ' ' || brand || ' ' || category) AS haystack
+                   FROM products
+               ) p
+           ) s
+          WHERE coincidencias > 0
+          ORDER BY coincidencias DESC, name
+          LIMIT 10`,
+        words.map((w) => `%${w}%`)
       )
+
       return { encontrados: rows.length, productos: rows }
     },
   },

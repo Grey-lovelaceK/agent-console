@@ -5,6 +5,7 @@ export type Assertion =
   | { type: 'output_contains'; value: string }
   | { type: 'output_not_contains'; value: string }
   | { type: 'tool_called'; value: string }
+  | { type: 'tool_called_any'; value: string[] }
   | { type: 'tool_not_called'; value: string }
   | { type: 'max_steps'; value: number }
   | { type: 'status'; value: string }
@@ -54,6 +55,22 @@ export async function evaluateRun(
       }
       case 'tool_called': {
         const passed = toolsUsed.has(String(a.value))
+        return {
+          assertion: a,
+          passed,
+          observed: `usó: ${[...toolsUsed].join(', ') || 'ninguna'}`,
+        }
+      }
+      // Existe porque la primera versión de la suite exigía una herramienta
+      // concreta y fallaba contra agentes que estaban bien: pedía
+      // `consultar_stock` cuando `buscar_producto` ya devolvía el stock y
+      // resolvía la pregunta en una llamada en vez de dos. Clavar el camino
+      // convierte la suite en un test de implementación: cualquier mejora del
+      // agente la rompe. Lo que de verdad importa es que el dato haya salido
+      // de ALGUNA herramienta y no de la memoria del modelo.
+      case 'tool_called_any': {
+        const options = Array.isArray(a.value) ? a.value : [a.value]
+        const passed = options.some((t) => toolsUsed.has(String(t)))
         return {
           assertion: a,
           passed,

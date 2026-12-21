@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS agents (
   name          text NOT NULL,
   description   text NOT NULL DEFAULT '',
   system_prompt text NOT NULL,
-  model         text NOT NULL DEFAULT 'llama-3.3-70b-versatile',
+  model         text NOT NULL DEFAULT 'openai/gpt-oss-120b',
   temperature   real NOT NULL DEFAULT 0.2,
   max_steps     int  NOT NULL DEFAULT 8,
   -- Nombres de las herramientas que este agente puede usar. Lo que no está
