@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Archivos de agentes de IA: locales, no se publican
+AGENTS.md
+CLAUDE.md
+.claude/
+.cursor/
+.cursorrules
+tsconfig.tsbuildinfo
