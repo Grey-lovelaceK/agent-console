@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist, Geist_Mono } from 'next/font/google'
+import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
 
 /**
- * La misma voz de display que el portafolio y que el otro sistema. Fraunces
- * variable con SOFT y WONK: que los tres se lean como hechos por la misma
- * mano es el punto, no una coincidencia.
+ * La misma voz de display que el portafolio y que el otro sistema.
+ *
+ * Bricolage Grotesque variable, con los ejes de ancho y optico abiertos. Que
+ * los tres se lean como hechos por la misma mano es el punto, no una
+ * coincidencia: el portafolio los muestra uno al lado del otro.
  */
-const fraunces = Fraunces({
-  variable: '--font-fraunces',
+const bricolage = Bricolage_Grotesque({
+  variable: '--font-bricolage',
   subsets: ['latin'],
-  axes: ['SOFT', 'WONK', 'opsz'],
+  axes: ['opsz', 'wdth'],
 })
 
 export const metadata: Metadata = {
@@ -26,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-ink-950 font-sans text-cream-200">{children}</body>
     </html>

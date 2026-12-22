@@ -19,37 +19,36 @@
 --------------------------------------------------------------------------- */
 
 @theme {
-  --color-ink-950: #0c0b0a;
-  --color-ink-900: #131211;
-  --color-ink-850: #1a1817;
-  --color-ink-800: #24211f;
-  --color-ink-700: #35312e;
+  /* --- La tinta de fondo. Mas fria y mas neutra que la anterior, para que
+     sea la misma familia que el #15171c del portafolio. ---------------- */
+  --color-ink-950: #0f1115;
+  --color-ink-900: #15171c;
+  --color-ink-850: #1b1e25;
+  --color-ink-800: #23262d;
+  --color-ink-700: #43474f;
 
-  --color-cream-50: #e9e4da;
-  --color-cream-200: #c4bdb1;
-  --color-cream-400: #938b7e;
-  --color-cream-600: #8a8276;
+  --color-cream-50: #f2efe9;
+  --color-cream-200: #d7d3ca;
+  --color-cream-400: #9aa0ab;
+  --color-cream-600: #767c87;
 
-  /* Las cuatro tintas.
+  /* --- Las cuatro tintas, en su version para fondo oscuro.
 
-     No son decoración ni un semáforo: cada una nombra un estado que los dos
-     sistemas de esta página producen de verdad, y se usa igual en el
-     portafolio, en Relay y en Agent Console. Un color que significa lo mismo
-     en los tres es lo que hace que se lean como un sistema y no como tres
-     proyectos sueltos.
+     Son las mismas del portafolio y significan lo mismo: azul una medicion,
+     verde lo que salio bien, ambar lo frenado a proposito, rojo lo que exige
+     mirar. Antes cada proyecto tenia su propio juego de hex y un azul no
+     queria decir lo mismo en dos pantallas del mismo autor.
 
-     Están ensuciadas a propósito, como tinta de imprenta sobre papel: el
-     cian y el verde puros de pantalla delatan la paleta por defecto.
+     Contrastes medidos sobre #15171c: azul 7.62 · verde 9.43 · ambar 9.22 ·
+     rojo 6.99. Si se cambia un valor hay que recalcular: ese numero es la
+     razon de ese hex y no otro.
+  --------------------------------------------------------------------- */
+  --color-signal: #ff7a5c;
+  --color-savia: #6fcf97;
+  --color-ambar: #e3b25f;
+  --color-anil: #8fa4ff;
 
-     Contraste medido sobre --color-ink-950 (#0c0b0a):
-     cinabrio 5.40 · savia 8.24 · ámbar 7.95 · añil 6.45. El añil nació en
-     #5b73c7 y se aclaró: 4.42 no alcanzaba para texto. */
-  --color-signal: #e8552f;
-  --color-savia: #8cb45c;
-  --color-ambar: #d49a3f;
-  --color-anil: #7b90de;
-
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
@@ -178,10 +177,10 @@
      una segunda fuente condensada. */
   .rotulo {
     font-family: var(--font-display);
-    /* SOFT alto y WONK encendido: los remates se redondean y las letras
-       aceptan la torsión. Es lo que separa a esta familia de una serif
-       cualquiera, y el motivo de haberla elegido. */
-    font-variation-settings: 'SOFT' 60, 'WONK' 1, 'opsz' 144;
+    /* Ancho estrecho y óptico alto: es lo que hace que un titular grande se
+       lea como un cartel y no como un párrafo inflado. Los dos ejes son
+       variables, así que el subtítulo usa el mismo tipo con otros valores. */
+    font-variation-settings: 'wdth' 85, 'opsz' 48;
     font-weight: 900;
     letter-spacing: -0.028em;
     line-height: 0.92;
@@ -191,9 +190,9 @@
      compresión se volvería ilegible en vez de enfática. */
   .rotulo-suave {
     font-family: var(--font-display);
-    /* A tamaño chico la torsión se vuelve ruido: WONK apagado y opsz bajo,
-       que es exactamente para lo que existe el eje óptico. */
-    font-variation-settings: 'SOFT' 30, 'WONK' 0, 'opsz' 20;
+    /* A tamaño chico el ancho estrecho se vuelve ruido: vuelve a 100 y el
+       óptico baja, que es como esta familia compone texto en vez de cartel. */
+    font-variation-settings: 'wdth' 100, 'opsz' 20;
     font-weight: 700;
     letter-spacing: -0.012em;
     line-height: 1.1;
