@@ -1,26 +1,210 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   Mundo visual: expediente técnico.
+
+   Tinta cálida en vez de negro neutro y crema en vez de blanco puro: un
+   portafolio se lee de noche y en una oficina, y el par #0C0B0A / #E9E4DA
+   sostiene un contraste alto sin el zumbido del blanco puro sobre negro
+   absoluto.
+
+   Un solo acento, cinabrio. Marca lo que está vivo —un dato leído ahora, un
+   enlace que lleva a algo que corre— y nada más. Un acento que aparece en
+   todas partes deja de señalar.
+--------------------------------------------------------------------------- */
+
+@theme {
+  --color-ink-950: #0c0b0a;
+  --color-ink-900: #131211;
+  --color-ink-850: #1a1817;
+  --color-ink-800: #24211f;
+  --color-ink-700: #35312e;
+
+  --color-cream-50: #e9e4da;
+  --color-cream-200: #c4bdb1;
+  --color-cream-400: #938b7e;
+  --color-cream-600: #8a8276;
+
+  /* Las cuatro tintas.
+
+     No son decoración ni un semáforo: cada una nombra un estado que los dos
+     sistemas de esta página producen de verdad, y se usa igual en el
+     portafolio, en Relay y en Agent Console. Un color que significa lo mismo
+     en los tres es lo que hace que se lean como un sistema y no como tres
+     proyectos sueltos.
+
+     Están ensuciadas a propósito, como tinta de imprenta sobre papel: el
+     cian y el verde puros de pantalla delatan la paleta por defecto.
+
+     Contraste medido sobre --color-ink-950 (#0c0b0a):
+     cinabrio 5.40 · savia 8.24 · ámbar 7.95 · añil 6.45. El añil nació en
+     #5b73c7 y se aclaró: 4.42 no alcanzaba para texto. */
+  --color-signal: #e8552f;
+  --color-savia: #8cb45c;
+  --color-ambar: #d49a3f;
+  --color-anil: #7b90de;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: var(--color-ink-950);
+    /* Los numerales de los datos vivos tienen que dejar de bailar cuando
+       cambian: sin esto cada dígito mide distinto y la cifra se mueve. */
+    font-variant-numeric: tabular-nums;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Las superficies que no dibujé también son del diseño. */
+  ::selection {
+    background: color-mix(in oklab, var(--color-signal) 32%, transparent);
+    color: var(--color-cream-50);
+  }
+
+  * {
+    caret-color: var(--color-signal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink-950);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-ink-800);
+    border: 3px solid var(--color-ink-950);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-700);
+  }
+
+  html {
+    scrollbar-color: var(--color-ink-800) var(--color-ink-950);
+  }
+
+  a {
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+  }
+
+  /* Grano.
+
+     Sin esto la página es tinta plana sobre pantalla y se lee como un panel
+     de administración. Con esto la superficie tiene materia y el mundo
+     —expediente, papel— deja de ser una afirmación del CSS y se ve. Es una
+     sola textura SVG en base64: ningún archivo que pedir, y `fixed` hace que
+     el grano no viaje con el scroll, como el papel no viaja con la lectura.
+
+     `pointer-events: none` es obligatorio: cubre toda la ventana. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body::before {
+      /* El grano respira apenas: no es animación decorativa, es lo que impide
+         que la textura se lea como un patrón repetido y fijo. */
+      animation: grain 7s steps(6) infinite;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* El único momento autorizado: la página entra una vez, escalonada, desde
+     un estado ya legible. Nada reaparece al hacer scroll. */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+  }
+
+  .rise {
+    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3%, 2%); }
+    40% { transform: translate(2%, -3%); }
+    60% { transform: translate(-2%, -2%); }
+    80% { transform: translate(3%, 1%); }
+  }
+
+  /* El rótulo: la voz display comprimida y pesada, como un titular impreso.
+     El eje `wdth` de la variable hace el trabajo que en otra familia exigiría
+     una segunda fuente condensada. */
+  .rotulo {
+    font-family: var(--font-display);
+    /* SOFT alto y WONK encendido: los remates se redondean y las letras
+       aceptan la torsión. Es lo que separa a esta familia de una serif
+       cualquiera, y el motivo de haberla elegido. */
+    font-variation-settings: 'SOFT' 60, 'WONK' 1, 'opsz' 144;
+    font-weight: 900;
+    letter-spacing: -0.028em;
+    line-height: 0.92;
+  }
+
+  /* El mismo titular sin comprimir, para los tamaños medios donde la
+     compresión se volvería ilegible en vez de enfática. */
+  .rotulo-suave {
+    font-family: var(--font-display);
+    /* A tamaño chico la torsión se vuelve ruido: WONK apagado y opsz bajo,
+       que es exactamente para lo que existe el eje óptico. */
+    font-variation-settings: 'SOFT' 30, 'WONK' 0, 'opsz' 20;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    line-height: 1.1;
+  }
+
+  /* Filete tipográfico: una regla de 1px que se desvanece, en vez de la caja
+     que convierte cada bloque en una tarjeta. */
+
+  /* Filete tipográfico: una regla de 1px que se desvanece, en vez de la caja
+     que convierte cada bloque en una tarjeta. */
+  .rule {
+    background-image: linear-gradient(
+      to right,
+      var(--color-ink-800),
+      color-mix(in oklab, var(--color-ink-800) 8%, transparent)
+    );
+    height: 1px;
+  }
 }

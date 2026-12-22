@@ -80,18 +80,18 @@ export function Console({
 
   if (!seeded) {
     return (
-      <div className="rounded-lg border border-dashed border-zinc-700 p-10 text-center">
-        <p className="text-zinc-400">
+      <div className="rounded-lg border border-dashed border-ink-700 p-10 text-center">
+        <p className="text-cream-400">
           La base está vacía. Siembra el catálogo, los dos agentes y sus casos de evaluación.
         </p>
         <button
           onClick={seed}
           disabled={busy}
-          className="mt-4 rounded-md border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-sm text-violet-300 hover:bg-violet-500/20 disabled:opacity-40"
+          className="mt-4 rounded-md border border-anil/40 bg-anil/10 px-4 py-2 text-sm text-anil hover:bg-anil/20 disabled:opacity-40"
         >
           {busy ? 'Sembrando…' : 'Sembrar datos de demostración'}
         </button>
-        {error ? <p className="mt-3 font-mono text-xs text-rose-400">{error}</p> : null}
+        {error ? <p className="mt-3 font-mono text-xs text-signal">{error}</p> : null}
       </div>
     )
   }
@@ -114,12 +114,12 @@ export function Console({
             onClick={() => setSlug(a.slug)}
             className={`rounded-lg border p-4 text-left transition ${
               a.slug === slug
-                ? 'border-violet-500/60 bg-violet-500/5'
-                : 'border-zinc-800 bg-zinc-900/30 hover:border-zinc-700'
+                ? 'border-anil/60 bg-anil/5'
+                : 'border-ink-800 bg-ink-900/30 hover:border-ink-700'
             }`}
           >
-            <p className="font-medium text-zinc-100">{a.name}</p>
-            <p className="mt-1 text-sm text-zinc-500">{a.description}</p>
+            <p className="font-medium text-cream-50">{a.name}</p>
+            <p className="mt-1 text-sm text-cream-600">{a.description}</p>
             <div className="mt-3 flex flex-wrap gap-1">
               {a.tools.map((t) => {
                 const mutates = t === 'crear_pedido' || t === 'ajustar_stock'
@@ -128,8 +128,8 @@ export function Console({
                     key={t}
                     className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${
                       mutates
-                        ? 'border-amber-500/40 text-amber-400'
-                        : 'border-zinc-700 text-zinc-400'
+                        ? 'border-ambar/40 text-ambar'
+                        : 'border-ink-700 text-cream-400'
                     }`}
                     title={mutates ? 'cambia datos: requiere aprobación' : 'solo lectura'}
                   >
@@ -139,7 +139,7 @@ export function Console({
                 )
               })}
             </div>
-            <p className="mt-3 font-mono text-[11px] text-zinc-600">
+            <p className="mt-3 font-mono text-[11px] text-cream-600">
               {a.model} · máx. {a.max_steps} pasos
             </p>
           </button>
@@ -147,7 +147,7 @@ export function Console({
       </section>
 
       <section className="mt-8">
-        <label className="block text-sm font-medium text-zinc-300">
+        <label className="block text-sm font-medium text-cream-200">
           Instrucción para {agent?.name ?? 'el agente'}
         </label>
         <textarea
@@ -155,13 +155,13 @@ export function Console({
           onChange={(e) => setInput(e.target.value)}
           rows={3}
           placeholder="Escribe una instrucción, o usa uno de los ejemplos de abajo"
-          className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-900/50 p-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-violet-500/50 focus:outline-none"
+          className="mt-2 w-full rounded-lg border border-ink-800 bg-ink-900/50 p-3 text-sm text-cream-50 placeholder:text-cream-600 focus:border-anil/50 focus:outline-none"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             onClick={() => run(input)}
             disabled={busy || !input.trim()}
-            className="rounded-md border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-sm text-violet-300 transition hover:bg-violet-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-md border border-anil/40 bg-anil/10 px-4 py-2 text-sm text-anil transition hover:bg-anil/20 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? 'Ejecutando…' : 'Ejecutar'}
           </button>
@@ -173,14 +173,14 @@ export function Console({
                 run(s)
               }}
               disabled={busy}
-              className="rounded-md border border-zinc-800 px-3 py-2 text-left text-xs text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200 disabled:opacity-40"
+              className="rounded-md border border-ink-800 px-3 py-2 text-left text-xs text-cream-400 transition hover:border-cream-600 hover:text-cream-200 disabled:opacity-40"
             >
               {s}
             </button>
           ))}
         </div>
         {error ? (
-          <p className="mt-3 rounded border border-rose-500/30 bg-rose-500/5 p-3 font-mono text-xs text-rose-400">
+          <p className="mt-3 rounded border border-signal/30 bg-signal/5 p-3 font-mono text-xs text-signal">
             {error}
           </p>
         ) : null}
@@ -193,9 +193,9 @@ export function Console({
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className="mt-2 font-mono text-2xl tabular-nums text-zinc-100">{value}</p>
+    <div className="rounded-lg border border-ink-800 bg-ink-900/40 p-4">
+      <p className="text-xs font-medium uppercase tracking-wide text-cream-600">{label}</p>
+      <p className="mt-2 font-mono text-2xl tabular-nums text-cream-50">{value}</p>
     </div>
   )
 }
