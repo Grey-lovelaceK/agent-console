@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* El escaneo automático no encontró las clases de este proyecto: el CSS vive
+   en src/app/ y las utilidades salían vacías, con la página servida sin
+   estilos. La ruta explícita lo resuelve. */
+@source '../../src';
+
 /* ---------------------------------------------------------------------------
    Mundo visual: expediente técnico.
 
