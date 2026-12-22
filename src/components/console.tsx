@@ -98,28 +98,39 @@ export function Console({
 
   return (
     <>
-      <section className="mb-8 grid grid-cols-3 gap-4">
-        <Stat label="Ejecuciones" value={totals.runs} />
-        <Stat label="Acciones aprobadas" value={totals.approvals} />
-        <Stat
-          label="Costo acumulado"
-          value={totals.cost > 0 ? `US$ ${totals.cost.toFixed(5)}` : 'US$ 0'}
-        />
-      </section>
+      <figure className="mb-14">
+        <div className="rule" />
+        <dl className="grid grid-cols-3 gap-x-8 py-7">
+          <Dato label="ejecuciones" value={totals.runs} />
+          <Dato label="acciones aprobadas" value={totals.approvals} tinta="text-savia" />
+          <Dato
+            label="costo acumulado"
+            value={totals.cost > 0 ? `US$ ${totals.cost.toFixed(5)}` : 'US$ 0'}
+            tinta="text-ambar"
+          />
+        </dl>
+        <div className="rule" />
+      </figure>
 
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
         {agents.map((a) => (
           <button
             key={a.slug}
             onClick={() => setSlug(a.slug)}
-            className={`rounded-lg border p-4 text-left transition ${
+            className={`border-t-2 pt-4 text-left transition-colors duration-200 ${
               a.slug === slug
-                ? 'border-anil/60 bg-anil/5'
-                : 'border-ink-800 bg-ink-900/30 hover:border-ink-700'
+                ? 'border-anil'
+                : 'border-ink-800 hover:border-cream-600'
             }`}
           >
-            <p className="font-medium text-cream-50">{a.name}</p>
-            <p className="mt-1 text-sm text-cream-600">{a.description}</p>
+            <p
+              className={`rotulo-suave text-lg transition-colors duration-200 ${
+                a.slug === slug ? 'text-anil' : 'text-cream-200'
+              }`}
+            >
+              {a.name}
+            </p>
+            <p className="mt-1.5 text-sm leading-relaxed text-cream-400">{a.description}</p>
             <div className="mt-3 flex flex-wrap gap-1">
               {a.tools.map((t) => {
                 const mutates = t === 'crear_pedido' || t === 'ajustar_stock'
@@ -128,8 +139,8 @@ export function Console({
                     key={t}
                     className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${
                       mutates
-                        ? 'border-ambar/40 text-ambar'
-                        : 'border-ink-700 text-cream-400'
+                        ? 'border-signal/50 text-signal'
+                        : 'border-ink-700 text-cream-600'
                     }`}
                     title={mutates ? 'cambia datos: requiere aprobación' : 'solo lectura'}
                   >
@@ -191,11 +202,19 @@ export function Console({
   )
 }
 
-function Stat({ label, value }: { label: string; value: number | string }) {
+function Dato({
+  label,
+  value,
+  tinta = 'text-cream-50',
+}: {
+  label: string
+  value: number | string
+  tinta?: string
+}) {
   return (
-    <div className="rounded-lg border border-ink-800 bg-ink-900/40 p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-cream-600">{label}</p>
-      <p className="mt-2 font-mono text-2xl tabular-nums text-cream-50">{value}</p>
+    <div>
+      <dd className={`font-mono text-[1.75rem] leading-none tracking-tight ${tinta}`}>{value}</dd>
+      <dt className="mt-2.5 text-[13px] leading-snug text-cream-400">{label}</dt>
     </div>
   )
 }
